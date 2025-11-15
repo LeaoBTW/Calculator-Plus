@@ -27,8 +27,8 @@ public class CalculatorPlusApplication {
 		SpringApplication.run(CalculatorPlusApplication.class, args);
 	}
 	
-	 @Autowired
-	 private UsuarioRepo uDao;
+	@Autowired
+	private UsuarioRepo uDao;
 	 
 	 private PasswordEncoder password = new BCryptPasswordEncoder();
 
