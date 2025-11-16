@@ -27,5 +27,16 @@ public class UserLogado extends User{
         this.nome = nome;
         this.email = email;
     }
-    
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getEmail() {
+        return email;
+    }
 }

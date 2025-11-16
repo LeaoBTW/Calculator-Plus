@@ -23,27 +23,27 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class CalculatorPlusApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(CalculatorPlusApplication.class, args);
-	}
-	
-	@Autowired
-	private UsuarioRepo uDao;
-	 
-	 private PasswordEncoder password = new BCryptPasswordEncoder();
+    public static void main(String[] args) {
+        SpringApplication.run(CalculatorPlusApplication.class, args);
+    }
+
+    @Autowired
+    private UsuarioRepo uDao;
+
+    private PasswordEncoder password = new BCryptPasswordEncoder();
 
     @Bean
     public CommandLineRunner runner() {
         return (args) -> {
-        	
-        	if (uDao.count()  == 0) {
-                Usuario u = new Usuario(null, "Daves Martins", "daves", "daves@daves", password.encode( "123456" ), "JF", 
-                		LocalDate.now().minusYears(30)); 
-                		
-                
+
+            if (uDao.count()  == 0) {
+                Usuario u = new Usuario(null, "Daves Martins", "daves", "daves@daves", password.encode( "123456" ), "JF",
+                        LocalDate.now().minusYears(30));
+
+
                 uDao.save(u);
-                                
-            } 
+
+            }
 
             log.info("####### Calculator Web - Started #######");
         };
