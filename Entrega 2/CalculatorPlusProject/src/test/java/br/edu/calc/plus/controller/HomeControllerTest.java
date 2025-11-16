@@ -5,6 +5,7 @@ import br.edu.calc.plus.service.PartidaService;
 import br.edu.calc.plus.service.UsuarioService;
 import br.edu.calc.plus.util.LogadoUtil;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -46,12 +47,13 @@ public class HomeControllerTest {
                 .build();
     }
 
+    @DisplayName("Testa Home Page")
     @Test
     public void testHome() throws Exception {
         when(usuarioService.getCountUsers()).thenReturn(10L);
-        //when(partidaService.getPremioUsers()).thenReturn("R$ 100,00");
-        //when(jogoService.getAllErros()).thenReturn(5L);
-        //when(jogoService.getAllAcertos()).thenReturn(15L);
+        when(partidaService.getPremioUsers()).thenReturn("R$ 100,00");
+        when(jogoService.getAllErros()).thenReturn("5");
+        when(jogoService.getAllAcertos()).thenReturn(15L);
 
         mockMvc.perform(get("/home"))
                 .andExpect(status().isOk())
@@ -59,6 +61,7 @@ public class HomeControllerTest {
                 .andExpect(model().attributeExists("numeroUsers"));
     }
 
+    @DisplayName("Testa Login Page")
     @Test
     public void testLogin() throws Exception {
         mockMvc.perform(get("/login"))
@@ -66,6 +69,7 @@ public class HomeControllerTest {
                 .andExpect(view().name("login"));
     }
 
+    @DisplayName("Testa Login com retorno de  Error Page")
     @Test
     public void testLoginError() throws Exception {
         mockMvc.perform(get("/login-error"))

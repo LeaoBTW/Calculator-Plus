@@ -6,6 +6,7 @@ import br.edu.calc.plus.domain.Usuario;
 import br.edu.calc.plus.repo.PartidaRepo;
 import br.edu.calc.plus.repo.UsuarioRepo;
 import br.edu.calc.plus.service.PartidaService;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +31,7 @@ public class CompeticaoIntegrationTest2 {
     @Autowired
     private PartidaRepo partidaRepo;
 
+    @DisplayName("Teste de  Fluxo De Partida")
     @Test
     @Transactional
     public void testFluxoDePartida() throws Exception {
@@ -43,22 +45,10 @@ public class CompeticaoIntegrationTest2 {
 
         LocalDateTime startTime = LocalDateTime.now();
 
-        double resposta1 = 0;
-        switch (partida.getJogoList().get(0).getOperador()) {
-            case soma: resposta1 = partida.getJogoList().get(0).getValor1() + partida.getJogoList().get(0).getValor2(); break;
-            case subtracao: resposta1 = partida.getJogoList().get(0).getValor1() - partida.getJogoList().get(0).getValor2(); break;
-            case multiplicacao: resposta1 = partida.getJogoList().get(0).getValor1() * partida.getJogoList().get(0).getValor2(); break;
-            case divisao: resposta1 = partida.getJogoList().get(0).getValor1() / partida.getJogoList().get(0).getValor2(); break;
-        }
+        double resposta1 = partida.getJogoList().get(0).getResultado();
         partida = partidaService.savePartida(partida.getId(), usuario.getId(), 1, partida.getJogoList().get(0).getIdjogo(), resposta1);
 
-        double resposta2 = 0;
-        switch (partida.getJogoList().get(1).getOperador()) {
-            case soma: resposta2 = partida.getJogoList().get(1).getValor1() + partida.getJogoList().get(1).getValor2(); break;
-            case subtracao: resposta2 = partida.getJogoList().get(1).getValor1() - partida.getJogoList().get(1).getValor2(); break;
-            case multiplicacao: resposta2 = partida.getJogoList().get(1).getValor1() * partida.getJogoList().get(1).getValor2(); break;
-            case divisao: resposta2 = partida.getJogoList().get(1).getValor1() / partida.getJogoList().get(1).getValor2(); break;
-        }
+        double resposta2 = partida.getJogoList().get(1).getResultado();
         partida = partidaService.savePartida(partida.getId(), usuario.getId(), 2, partida.getJogoList().get(1).getIdjogo(), resposta2);
 
         Thread.sleep(1000);

@@ -3,6 +3,7 @@ package br.edu.calc.plus.controller;
 import br.edu.calc.plus.domain.dto.UserDTO;
 import br.edu.calc.plus.service.UsuarioService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -40,6 +41,7 @@ public class UsuarioControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(usuarioController).build();
     }
 
+    @DisplayName("Testa página de Cadastro ")
     @Test
     public void testCadastro() throws Exception {
         mockMvc.perform(get("/user"))
@@ -48,6 +50,7 @@ public class UsuarioControllerTest {
                 .andExpect(model().attributeExists("usuario"));
     }
 
+    @DisplayName("Testa salvar usuário com sucesso")
     @Test
     public void testSaveUser_Success() throws Exception {
         UserDTO userDTO = new UserDTO();
@@ -68,9 +71,10 @@ public class UsuarioControllerTest {
                 .andExpect(flash().attributeExists("success"));
     }
 
+    @DisplayName("Testa salva User com erro de validação Validation Error")
     @Test
     public void testSaveUser_ValidationError() throws Exception {
-        UserDTO userDTO = new UserDTO(); // Invalid user
+        UserDTO userDTO = new UserDTO();
 
         mockMvc.perform(post("/user")
                         .flashAttr("usuario", userDTO))

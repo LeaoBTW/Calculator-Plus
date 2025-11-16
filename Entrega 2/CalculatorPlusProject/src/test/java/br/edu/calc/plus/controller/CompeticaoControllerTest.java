@@ -11,6 +11,7 @@ import br.edu.calc.plus.service.PartidaService;
 import br.edu.calc.plus.util.LogadoUtil;
 import br.edu.calc.plus.repo.UsuarioRepo;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -70,6 +71,7 @@ class CompeticaoControllerTest {
         when(logadoUtil.getIdUserLogado(any())).thenReturn(usuario.getId());
     }
 
+    @DisplayName("Teste de Meus Jogos")
     @Test
     void testMeusJogos() throws Exception {
     // PartidaService.getMeusJogos returns a list of JogoListDTO
@@ -83,6 +85,7 @@ class CompeticaoControllerTest {
         .andExpect(model().attribute("lista", Collections.singletonList(dto)));
     }
 
+    @DisplayName("Teste de Detalhe Partida busca o Successa")
     @Test
     void testDetalhePartida_Success() throws Exception {
         when(partidaService.getPartida(partida.getId(), usuario.getId())).thenReturn(partida);
@@ -94,6 +97,7 @@ class CompeticaoControllerTest {
                 .andExpect(model().attribute("partida", partida));
     }
 
+    @DisplayName("Testando Detalhe Partida com retorno Not Found")
     @Test
     void testDetalhePartida_NotFound() throws Exception {
         int partidaId = 999;
@@ -106,6 +110,7 @@ class CompeticaoControllerTest {
                 .andExpect(flash().attribute("error", errorMessage));
     }
 
+    @DisplayName("Testa a criação de um  Novo Jogo")
     @Test
     void testNovoJogo_Success() throws Exception {
         when(partidaService.userJaCompetiuHoje(usuario.getId())).thenReturn(false);
@@ -120,6 +125,7 @@ class CompeticaoControllerTest {
                 .andExpect(request().sessionAttribute("tempoInicio", org.hamcrest.Matchers.notNullValue()));
     }
 
+    @DisplayName("Testa criar um Novo Jogo que já foi jogado")
     @Test
     void testNovoJogo_AlreadyPlayed() throws Exception {
         when(partidaService.userJaCompetiuHoje(usuario.getId())).thenReturn(true);
@@ -130,6 +136,7 @@ class CompeticaoControllerTest {
                 .andExpect(flash().attribute("success", "Já Participou da competição hoje!!! Aguarde até amanhã"));
     }
 
+    @DisplayName("Testa um Novo Jogo com Error na inicialização")
     @Test
     void testNovoJogo_ErrorOnStart() throws Exception {
         String errorMessage = "Erro ao iniciar";
@@ -142,6 +149,7 @@ class CompeticaoControllerTest {
                 .andExpect(flash().attribute("error", "Erro ao iniciar partida, " + errorMessage));
     }
 
+    @DisplayName("Testa Next Jogo com retorno Continue")
     @Test
     void testNextJogo_Continue() throws Exception {
         int currentQuestion = 5;
@@ -160,6 +168,7 @@ class CompeticaoControllerTest {
                 .andExpect(model().attribute("pergunta", currentQuestion + 1));
     }
 
+    @DisplayName("Testa Next Jogo com retorno Finish")
     @Test
     void testNextJogo_Finish() throws Exception {
         int currentQuestion = 10;
@@ -179,6 +188,7 @@ class CompeticaoControllerTest {
                 .andExpect(flash().attribute("success", "Fim da participação por hoje, Até amanhã"));
     }
 
+    @DisplayName("Testa Next Jogo esperando retorno Invalid Question Number")
     @Test
     void testNextJogo_InvalidQuestionNumber() throws Exception {
         mockMvc.perform(post("/competicao/next")
@@ -192,6 +202,7 @@ class CompeticaoControllerTest {
                 .andExpect(flash().attributeExists("error"));
     }
 
+    @DisplayName("Testa Next Jogo Service esperando Error")
     @Test
     void testNextJogo_ServiceError() throws Exception {
         String errorMessage = "Erro ao salvar";
