@@ -30,10 +30,11 @@ deploy_homolog:
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - if ! ssh-add ~/.ssh/id_rsa 2>/dev/null; then
+    - |
+      if ! ssh-add ~/.ssh/id_rsa 2>/dev/null; then
         if [ -n "$SSH_PASSPHRASE" ]; then
           echo "SSH_PASSPHRASE is set. Trying with passphrase..."
-          printf '%s\n' "$SSH_PASSPHRASE" | ssh-add ~/.ssh/id_rsa
+          printf '%s\n' "$SSH_PASSPHRASE" | ssh-add ~/.ssh/id_rsa || { echo "Failed to add key with passphrase"; exit 1; }
         else
           echo "Error adding SSH key. Make sure it's unencrypted or SSH_PASSPHRASE is set."
           exit 1
@@ -70,10 +71,11 @@ deploy_prod:
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - if ! ssh-add ~/.ssh/id_rsa 2>/dev/null; then
+    - |
+      if ! ssh-add ~/.ssh/id_rsa 2>/dev/null; then
         if [ -n "$SSH_PASSPHRASE" ]; then
           echo "SSH_PASSPHRASE is set. Trying with passphrase..."
-          printf '%s\n' "$SSH_PASSPHRASE" | ssh-add ~/.ssh/id_rsa
+          printf '%s\n' "$SSH_PASSPHRASE" | ssh-add ~/.ssh/id_rsa || { echo "Failed to add key with passphrase"; exit 1; }
         else
           echo "Error adding SSH key. Make sure it's unencrypted or SSH_PASSPHRASE is set."
           exit 1
