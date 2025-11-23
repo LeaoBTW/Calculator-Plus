@@ -1,112 +1,81 @@
 stages:
   - build
   - test
-  - build-image
-  - deploy-homolog
-  - deploy-production
+  - deploy_homolog
+  - deploy_prod
 
-build-job:
+build:
   stage: build
   image: maven:3.9.1-amazoncorretto-11-debian
   script:
-    - echo "Compiling and packaging the application with Java 11..."
-    - mvn package
-    - echo "Java 11 compile and package complete."
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" package -DskipTests
   artifacts:
     paths:
-      - target/*.jar
+      - "Entrega 2/CalculatorPlusProject/target/*.jar"
     expire_in: 1 hour
 
-unit-test-job:
+test:
   stage: test
   image: maven:3.9.1-amazoncorretto-11-debian
   script:
-    - echo "Running unit tests..."
-    - mvn test
-    - echo "Unit tests complete."
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
 
-build-image-job:
-  stage: build-image
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-  dependencies:
-    - build-job
-  script:
-    - echo "Building the Docker image..."
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t $IMAGE_TAG .
-    - docker push $IMAGE_TAG
-    - echo "Docker image built and pushed successfully."
-
-deploy-homolog-job:
-  stage: deploy-homolog
+deploy_homolog:
+  stage: deploy_homolog
   image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $HOMOLOG_SERVER_IP >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/*.jar" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
+    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
+      echo 'Deploying to Homolog...' &&
+      PID=\$(lsof -t -i:8080) &&
+      if [ -n \"$PID\" ]; then
+      echo 'Killing existing process...' &&
+      kill -9 $PID;
+      fi &&
+      echo 'Starting new application...' &&
+      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
+      echo 'Deployment to Homolog finished.'
+      "
   environment:
     name: homolog
     url: http://$HOMOLOG_SERVER_IP:8080
-  needs:
-    - build-job
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+deploy_prod:
+  stage: deploy_prod
+  image: alpine:latest
   before_script:
-    - apk update && apk add --no-cache openssh-client
+    - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+    - ssh-keyscan $PROD_SERVER_IP >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - echo "Deploying to homologation server..."
-    - JAR_FILE=$(find target -name "*.jar" | head -n 1)
-    - if [ -z "$JAR_FILE" ]; then echo "JAR file not found!"; exit 1; fi
-    - scp "$JAR_FILE" $EC2_USER@$HOMOLOG_SERVER_IP:/home/$EC2_USER/app.jar
-    - |
-      ssh $EC2_USER@$HOMOLOG_SERVER_IP /bin/bash <<EOF
-        set -e
-        echo "Stopping previous application instance..."
-        pkill -f 'java -jar /home/$EC2_USER/app.jar' || true
-        echo "Starting new application instance..."
-        nohup java -jar /home/$EC2_USER/app.jar > /home/$EC2_USER/app.log 2>&1 &
-      EOF
-    - echo "Application successfully deployed to homolog."
-
-deploy-production-job:
-  stage: deploy-production
-  image: alpine:latest
+    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/*.jar" ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/app.jar
+    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "
+      echo 'Deploying to Production...' &&
+      PID=\$(lsof -t -i:8080) &&
+      if [ -n \"$PID\" ]; then
+      echo 'Killing existing process...' &&
+      kill -9 $PID;
+      fi &&
+      echo 'Starting new application...' &&
+      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
+      echo 'Deployment to Production finished.'
+      "
   environment:
     name: production
-    url: http://$PROD_SERVER_IP
-  needs:
-    - build-image-job
-  when: manual
-  before_script:
-    - apk update && apk add --no-cache openssh-client
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
-  script:
-    - echo "Deploying to production server..."
-    - |
-      ssh $EC2_USER@$PROD_SERVER_IP /bin/bash <<EOF
-        set -e
-        echo "Logging into GitLab Registry: $CI_REGISTRY"
-        docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-
-        echo "Pulling image: $IMAGE_TAG"
-        docker pull "$IMAGE_TAG"
-
-        echo "Stopping and removing old container..."
-        docker stop my-app-container || true
-        docker rm my-app-container || true
-
-        echo "Starting new container..."
-        docker run -d --name my-app-container -p 80:8080 --restart always "$IMAGE_TAG"
-      EOF
-    - echo "Application successfully deployed to production."
-
+    url: http://$PROD_SERVER_IP:8080
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
