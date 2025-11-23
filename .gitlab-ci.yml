@@ -22,9 +22,10 @@ test:
 
 deploy_homolog:
   stage: deploy_homolog
-  image: alpine:latest
+  image: debian:stable
   before_script:
-    - apk add --no-cache openssh-client
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
+    - rm -rf /var/lib/apt/lists/*
     - eval $(ssh-agent -s)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
@@ -63,9 +64,10 @@ deploy_homolog:
 
 deploy_prod:
   stage: deploy_prod
-  image: alpine:latest
+  image: debian:stable
   before_script:
-    - apk add --no-cache openssh-client
+    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
+    - rm -rf /var/lib/apt/lists/*
     - eval $(ssh-agent -s)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
