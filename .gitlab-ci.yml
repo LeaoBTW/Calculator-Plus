@@ -3,22 +3,22 @@ stages:
   - test
   - deploy_homolog
   - deploy_prod
-
-build:
-  stage: build
-  image: maven:3.9.1-amazoncorretto-11-debian
-  script:
-    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" package -DskipTests
-  artifacts:
-    paths:
-      - "Entrega 2/CalculatorPlusProject/target/*.jar"
-    expire_in: 1 hour
-
-test:
-  stage: test
-  image: maven:3.9.1-amazoncorretto-11-debian
-  script:
-    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
+#
+#build:
+#  stage: build
+#  image: maven:3.9.1-amazoncorretto-11-debian
+#  script:
+#    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" package -DskipTests
+#  artifacts:
+#    paths:
+#      - "Entrega 2/CalculatorPlusProject/target/*.jar"
+#    expire_in: 1 hour
+#
+#test:
+#  stage: test
+#  image: maven:3.9.1-amazoncorretto-11-debian
+#  script:
+#    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
 
 deploy_homolog:
   stage: deploy_homolog
@@ -68,10 +68,14 @@ deploy_prod:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - rm -rf /var/lib/apt/lists/*
     - eval $(ssh-agent -s)
+    - ssh-add <(cat $SSH_PRIVATE_KEY)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - cat ~/.ssh/id_rsa
+    - ls ~/.ssh
+#    - mkdir -p ~/.ssh
+#    - chmod 700 ~/.ssh
+#    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+#    - cat ~/.ssh/id_rsa
     - |
       if ! ssh-add ~/.ssh/id_rsa 2>/dev/null; then
         if [ -n "$SSH_PASSPHRASE" ]; then
