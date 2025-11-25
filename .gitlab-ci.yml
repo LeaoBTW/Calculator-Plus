@@ -3,22 +3,22 @@ stages:
   - test
   - deploy_homolog
   - deploy_prod
-#
-#build:
-#  stage: build
-#  image: maven:3.9.1-amazoncorretto-11-debian
-#  script:
-#    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" package -DskipTests
-#  artifacts:
-#    paths:
-#      - "Entrega 2/CalculatorPlusProject/target/*.jar"
-#    expire_in: 1 hour
-#
-#test:
-#  stage: test
-#  image: maven:3.9.1-amazoncorretto-11-debian
-#  script:
-#    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
+
+build:
+  stage: build
+  image: maven:3.9.1-amazoncorretto-11-debian
+  script:
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" package -DskipTests
+  artifacts:
+    paths:
+      - "Entrega 2/CalculatorPlusProject/target/*.jar"
+    expire_in: 1 hour
+
+test:
+  stage: test
+  image: maven:3.9.1-amazoncorretto-11-debian
+  script:
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
 
 deploy_homolog:
   stage: deploy_homolog
