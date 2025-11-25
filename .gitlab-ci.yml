@@ -17,12 +17,18 @@ build:
 test:
   stage: test
   image: maven:3.9.1-amazoncorretto-11-debian
+  needs:
+    - job: build
+      artifacts: true
   script:
     - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
 
 deploy_homolog:
   stage: deploy_homolog
   image: debian:stable
+  needs:
+    - job: build
+      artifacts: true
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - rm -rf /var/lib/apt/lists/*
@@ -43,7 +49,7 @@ deploy_homolog:
     - ssh-keyscan $HOMOLOG_SERVER_IP >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/*.jar" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
+    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
       echo 'Deploying to Homolog...' &&
       PID=\$(lsof -t -i:8080) &&
@@ -57,13 +63,16 @@ deploy_homolog:
       "
   environment:
     name: homolog
-    url: http://$HOMOLOG_SERVER_IP:8080
+    url: http://$HOMOLOG_SERVER_IP:9000
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
 
 deploy_prod:
   stage: deploy_prod
   image: debian:stable
+  needs:
+    - job: build
+      artifacts: true
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - rm -rf /var/lib/apt/lists/*
@@ -76,7 +85,8 @@ deploy_prod:
     - ssh-keyscan $PROD_SERVER_IP >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/*.jar" ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/app.jar
+    - cat "Entrega 2/CalculatorPlusProject/target/"*.jar
+    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "
       echo 'Deploying to Production...' &&
       PID=\$(lsof -t -i:8080) &&
@@ -90,6 +100,6 @@ deploy_prod:
       "
   environment:
     name: production
-    url: http://$PROD_SERVER_IP:8080
+    url: http://$PROD_SERVER_IP:9000
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
