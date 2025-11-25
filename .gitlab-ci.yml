@@ -85,7 +85,6 @@ deploy_prod:
     - ssh-keyscan $PROD_SERVER_IP >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - cat "Entrega 2/CalculatorPlusProject/target/"*.jar
     - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "
       echo 'Deploying to Production...' &&
