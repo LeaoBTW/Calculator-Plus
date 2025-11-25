@@ -71,6 +71,7 @@ deploy_prod:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - cat ~/.ssh/id_rsa
     - |
       if ! ssh-add ~/.ssh/id_rsa 2>/dev/null; then
         if [ -n "$SSH_PASSPHRASE" ]; then
