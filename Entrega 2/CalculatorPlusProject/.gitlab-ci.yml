@@ -46,7 +46,7 @@ deploy_homolog:
       "
   environment:
     name: homolog
-    url: http://$HOMOLOG_SERVER_IP:8080
+    url: http://$HOMOLOG_SERVER_IP:9000
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
 
@@ -76,6 +76,6 @@ deploy_prod:
       "
   environment:
     name: production
-    url: http://$PROD_SERVER_IP:8080
+    url: http://$PROD_SERVER_IP:9000
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
