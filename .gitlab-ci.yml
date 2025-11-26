@@ -36,16 +36,14 @@ deploy_homolog:
     - eval $(ssh-agent -s)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY"
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - cat ~/.ssh/id_rsa
-    - ssh-keyscan $PROD_SERVER_IP >> ~/.ssh/known_hosts
+    - ssh-keyscan $HOMOLOG_SERVER_IP >> ~/.ssh/known_hosts
     - chmod 500 -R ~/.ssh
   script:
-    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/app.jar
-    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "
+    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
+    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
       echo 'Deploying to Production...' &&
-      PID=\$(lsof -t -i:8080) &&
+      PID=\$(lsof -t -i:9000) &&
       if [ -n \"$PID\" ]; then
       echo 'Killing existing process...' &&
       kill -9 $PID;
@@ -72,16 +70,14 @@ deploy_prod:
     - eval $(ssh-agent -s)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY"
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - cat ~/.ssh/id_rsa
     - ssh-keyscan $PROD_SERVER_IP >> ~/.ssh/known_hosts
     - chmod 500 -R ~/.ssh
   script:
     - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "
       echo 'Deploying to Production...' &&
-      PID=\$(lsof -t -i:8080) &&
+      PID=\$(lsof -t -i:9000) &&
       if [ -n \"$PID\" ]; then
       echo 'Killing existing process...' &&
       kill -9 $PID;
