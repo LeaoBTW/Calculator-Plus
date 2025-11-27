@@ -41,22 +41,46 @@ deploy_homolog:
     - chmod 500 -R ~/.ssh
     - ssh-add ~/.ssh/id_rsa
   script:
-    - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
+    - FILE=$(ls "Entrega 2/CalculatorPlusProject/target/"*.jar 2>/dev/null | head -n1) && echo "Found artifact: $FILE"
+    - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
+    - |
+      ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "set -eux
+      echo '=== checks ==='
+      command -v java || echo 'WARN: java not found in PATH'
+      java -version || true
+      ls -l /home/${SERVER_USER}/app.jar || { echo 'ERROR: /home/${SERVER_USER}/app.jar missing'; exit 2; }
+      sha256sum /home/${SERVER_USER}/app.jar || true
+      stat -c '%U %G %a %n' /home/${SERVER_USER}/app.jar || true
 
-    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
-      echo 'Deploying to Homolog...' &&
-      PID=\$(lsof -t -i:9000) &&
+      echo '=== stop existing on port 9000 if any ==='
+      PID=\$(lsof -t -i:9000 2>/dev/null || true)
       if [ -n \"\$PID\" ]; then
-      echo 'Killing existing process...' &&
-      kill -9 \"\$PID\";
-      fi &&
-      echo 'Old App Stopped.'
-      "
-    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
-      echo 'Starting new application...' &&
-      java -jar /home/${SERVER_USER}/app.jar &&
-      echo 'Deployment to Homolog finished.'
-      "
+        echo \"Found PID \$PID — SIGTERM...\"
+        kill -15 \$PID || true
+        sleep 5
+        if kill -0 \$PID 2>/dev/null; then
+          echo 'Still alive — SIGKILL'
+          kill -9 \$PID || true
+        fi
+      else
+        echo 'No process on port 9000'
+      fi
+
+      echo '=== start app ==='
+      JAVA_CMD=\$(command -v java || true)
+      if [ -z \"\$JAVA_CMD\" ]; then
+        echo 'ERROR: java not found; install or provide full path' >&2
+        exit 3
+      fi
+      nohup \"\$JAVA_CMD\" -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
+      echo \$! > /home/${SERVER_USER}/app.pid
+      sleep 3
+
+      echo '=== verify ==='
+      ps -ef | grep '[j]ava' || true
+      echo '=== tail app.log ==='
+      tail -n 200 /home/${SERVER_USER}/app.log || true
+      echo 'deployment script finished.'"
   environment:
     name: homolog
     url: http://$HOMOLOG_SERVER_IP:9000
