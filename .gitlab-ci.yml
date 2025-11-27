@@ -49,9 +49,9 @@ deploy_homolog:
       echo 'Killing existing process...' &&
       kill -9 $PID;
       fi &&
-      #      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
-      java -jar /home/${SERVER_USER}/app.jar
-      # echo 'Deployment to Production finished.'
+      echo 'Starting new application...' &&
+      java -jar /home/${SERVER_USER}/app.jar &&
+      echo 'Deployment to Homolog finished.'
       "
   environment:
     name: homolog
@@ -85,9 +85,8 @@ deploy_prod:
       kill -9 $PID;
       fi &&
       echo 'Starting new application...' &&
-#      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
-      java -jar /home/${SERVER_USER}/app.jar
-      # echo 'Deployment to Production finished.'
+      java -jar /home/${SERVER_USER}/app.jar &&
+      echo 'Deployment to Production finished.'
       "
   environment:
     name: production
