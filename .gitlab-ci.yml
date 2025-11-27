@@ -50,11 +50,11 @@ deploy_homolog:
       echo 'Killing existing process...' &&
       kill -9 \"\$PID\";
       fi &&
-      echo 'Old App Stopped.' &&
-      
+      echo 'Old App Stopped.'
+      "
+    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
       echo 'Starting new application...' &&
-      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
-      
+      java -jar /home/${SERVER_USER}/app.jar &&
       echo 'Deployment to Homolog finished.'
       "
   environment:
