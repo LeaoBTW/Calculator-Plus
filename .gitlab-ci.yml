@@ -49,11 +49,11 @@ deploy_homolog:
       if [ -n \"\$PID\" ]; then
       echo 'Killing existing process...' &&
       kill -9 \"\$PID\";
-      fi &&
-      echo 'Starting new application...' &&
-      nohup java -jar \"\$JAR\" > /home/${SERVER_USER}/app.log 2>&1 &
-      echo 'Deployment to Homolog finished.'
+      fi
       "
+    - echo 'Starting new application...'
+    - nohup java -jar \"\$JAR\" > /home/${SERVER_USER}/app.log 2>&1
+    - echo 'Deployment to Homolog finished.'
   environment:
     name: homolog
     url: http://$HOMOLOG_SERVER_IP:9000
