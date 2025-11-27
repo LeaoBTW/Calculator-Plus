@@ -44,7 +44,7 @@ deploy_homolog:
     - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
       echo 'Deploying to Homolog...' &&
-      JAR=\$(ls -t /home/${SERVER_USER}/*.jar
+      JAR=\$(ls -t /home/${SERVER_USER}/*.jar | head -n 1) &&
       PID=\$(lsof -t -i:9000) &&
       if [ -n \"\$PID\" ]; then
       echo 'Killing existing process...' &&
