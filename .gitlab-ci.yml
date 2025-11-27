@@ -44,13 +44,14 @@ deploy_homolog:
     - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
       echo 'Deploying to Homolog...' &&
+      JAR=\$(ls -t /home/${SERVER_USER}/*.jar
       PID=\$(lsof -t -i:9000) &&
       if [ -n \"\$PID\" ]; then
       echo 'Killing existing process...' &&
       kill -9 \"\$PID\";
       fi &&
       echo 'Starting new application...' &&
-      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
+      nohup java -jar \"\$JAR\" > /home/${SERVER_USER}/app.log 2>&1 &
       echo 'Deployment to Homolog finished.'
       "
   environment:
