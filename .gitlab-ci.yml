@@ -38,7 +38,7 @@ deploy_homolog:
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - ssh-keyscan $HOMOLOG_SERVER_IP >> ~/.ssh/known_hosts
-    - chmod 500 -R ~/.ssh
+    - chmod 700 -R ~/.ssh
   script:
     - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
