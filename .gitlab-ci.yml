@@ -49,7 +49,8 @@ deploy_homolog:
       if [ -n \"\$PID\" ]; then
       echo 'Killing existing process...' &&
       kill -9 \"\$PID\";
-      fi
+      fi &&
+      echo 'Old App Stopped.'
       "
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
       echo 'Starting new application...' &&
