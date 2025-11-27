@@ -41,12 +41,12 @@ deploy_homolog:
       kill -9 $PID;
       fi &&
       echo 'Starting new application...' &&
-      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
+      nohup java -jar /home/${SERVER_USER}/CalculatorPlus-1.0.0.jar > /home/${SERVER_USER}/app.log 2>&1 &
       echo 'Deployment to Homolog finished.'
       "
   environment:
     name: homolog
-    url: http://$HOMOLOG_SERVER_IP:8080
+    url: http://$HOMOLOG_SERVER_IP:9000
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
 
@@ -71,11 +71,11 @@ deploy_prod:
       kill -9 $PID;
       fi &&
       echo 'Starting new application...' &&
-      nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
+      nohup java -jar /home/${SERVER_USER}/CalculatorPlus-1.0.0.jar > /home/${SERVER_USER}/app.log 2>&1 &
       echo 'Deployment to Production finished.'
       "
   environment:
     name: production
-    url: http://$PROD_SERVER_IP:8080
+    url: http://$PROD_SERVER_IP:9000
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
