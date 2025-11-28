@@ -127,25 +127,13 @@ deploy_prod:
         stat -c '%U %G %a %n' \"\$JAR\" || true
 
         echo '=== STOP AND REMOVE OLD CONTAINER ==='
-        RUNNING=$(sudo docker ps -q -f name=\$CONTAINER_NAME)
-        EXISTING=$(sudo docker ps -aq -f name=\$CONTAINER_NAME)
-
-        if [ -n \"\$RUNNING\" ]; then
-          echo 'Stopping container...'
-          sudo docker stop \$CONTAINER_NAME || true
-        fi
-
-        if [ -n \"\$EXISTING\" ]; then
-          echo 'Removing container...'
-          sudo docker rm \$CONTAINER_NAME || true
-        fi
-
-      
+        docker rm -f \$CONTAINER_NAME || true
+        
         echo '=== BUILD DOCKER IMAGE ==='
-        sudo docker build -t \$IMAGE_NAME \"\$APP_DIR\"
+        docker build -t \$IMAGE_NAME \"\$APP_DIR\"
 
         echo '=== RUN NEW CONTAINER ==='
-        sudo docker run -d \
+        docker run -d \
           --name \$CONTAINER_NAME \
           -p 9000:9000 \
           \$IMAGE_NAME
