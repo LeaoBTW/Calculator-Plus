@@ -132,20 +132,20 @@ deploy_prod:
 
         if [ -n \"\$RUNNING\" ]; then
           echo 'Stopping container...'
-          docker stop \$CONTAINER_NAME || true
+          sudo docker stop \$CONTAINER_NAME || true
         fi
 
         if [ -n \"\$EXISTING\" ]; then
           echo 'Removing container...'
-          docker rm \$CONTAINER_NAME || true
+          sudo docker rm \$CONTAINER_NAME || true
         fi
 
       
         echo '=== BUILD DOCKER IMAGE ==='
-        docker build -t \$IMAGE_NAME \"\$APP_DIR\"
+        sudo docker build -t \$IMAGE_NAME \"\$APP_DIR\"
 
         echo '=== RUN NEW CONTAINER ==='
-        docker run -d \
+        sudo docker run -d \
           --name \$CONTAINER_NAME \
           -p 9000:9000 \
           \$IMAGE_NAME
