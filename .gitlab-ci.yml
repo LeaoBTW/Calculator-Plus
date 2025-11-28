@@ -31,14 +31,13 @@ deploy_homolog:
       artifacts: true
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
-    - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - rm -rf /var/lib/apt/lists/*
     - eval $(ssh-agent -s)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan $HOMOLOG_SERVER_IP >> ~/.ssh/known_hosts
-    - chmod 500 -R ~/.ssh
   script:
     - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/app.jar
     - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "
@@ -71,21 +70,23 @@ deploy_prod:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan $PROD_SERVER_IP >> ~/.ssh/known_hosts
-    - chmod 500 -R ~/.ssh
   script:
     - scp -o StrictHostKeyChecking=no "Entrega 2/CalculatorPlusProject/target/"*.jar ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/app.jar
-    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "
-      echo 'Deploying to Production...' &&
-      PID=\$(lsof -t -i:9000) &&
-      if [ -n \"$PID\" ]; then
-      echo 'Killing existing process...' &&
-      kill -9 $PID;
-      fi &&
-      echo 'Starting new application...' &&
+    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} <<'EOF'
+      echo "Deploying to Production..."
+      PID=$(lsof -t -i:9000)
+      if [ -n "$PID" ]; then
+        echo "Killing existing process with PID: $PID"
+        kill -9 $PID
+        # Wait a moment to ensure the port is free
+        sleep 5
+      fi
+      echo "Starting new application..."
       nohup java -jar /home/${SERVER_USER}/app.jar > /home/${SERVER_USER}/app.log 2>&1 &
-      echo 'Deployment to Production finished.'
-      "
+      echo "Deployment to Production finished."
+      'EOF'
   environment:
     name: production
     url: http://$PROD_SERVER_IP:9000
