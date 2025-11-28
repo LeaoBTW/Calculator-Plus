@@ -130,14 +130,12 @@ deploy_prod:
         RUNNING=$(docker ps -q -f name=\$CONTAINER_NAME)
         EXISTING=$(docker ps -aq -f name=\$CONTAINER_NAME)
 
-        if [ -n \"\$RUNNING\" ]; then
-          echo "Stopping container..."
-          docker stop $CONTAINER_NAME || true
-        fi
-
-        if [ -n \"\$EXISTING\" ]; then
-          echo "Removing container..."
-          docker rm $CONTAINER_NAME || true
+        if docker ps -a --format '{{.Names}}' | grep -Eq "^${CONTAINER_NAME}\$"; then
+        echo "Stopping & removing old container..."
+        docker stop "$CONTAINER_NAME" || true
+        docker rm "$CONTAINER_NAME" || true
+        else
+          echo "No old container found."
         fi
 
       
