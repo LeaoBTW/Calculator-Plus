@@ -140,15 +140,7 @@ deploy_prod:
           docker rm $CONTAINER_NAME || true
         fi
 
-        echo '=== CREATE DOCKERFILE ==='
-        cat > "$APP_DIR/Dockerfile" << 'EOF'
-        FROM eclipse-temurin:11-jdk
-        WORKDIR /app
-        COPY app.jar /app/app.jar
-        EXPOSE 9000
-        ENTRYPOINT ["java", "-jar", "/app/app.jar"]
-        EOF
-
+      
         echo '=== BUILD DOCKER IMAGE ==='
         docker build -t \$IMAGE_NAME \"\$APP_DIR\"
 
