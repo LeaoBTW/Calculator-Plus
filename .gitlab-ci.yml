@@ -127,8 +127,8 @@ deploy_prod:
         stat -c '%U %G %a %n' \"\$JAR\" || true
 
         echo '=== STOP AND REMOVE OLD CONTAINER ==='
-        RUNNING=$(docker ps -q -f name=$CONTAINER_NAME)
-        EXISTING=$(docker ps -aq -f name=$CONTAINER_NAME)
+        RUNNING=$(docker ps -q -f name=\$CONTAINER_NAME)
+        EXISTING=$(docker ps -aq -f name=\$CONTAINER_NAME)
 
         if [ -n \"\$RUNNING\" ]; then
           echo "Stopping container..."
@@ -141,12 +141,12 @@ deploy_prod:
         fi
 
         echo '=== CREATE DOCKERFILE ==='
-        cat > \"\$APP_DIR/Dockerfile\" << 'EOF'
+        cat > "$APP_DIR/Dockerfile" << 'EOF'
         FROM eclipse-temurin:11-jdk
         WORKDIR /app
         COPY app.jar /app/app.jar
         EXPOSE 9000
-        ENTRYPOINT [\"java\", \"-jar\", \"/app/app.jar\"]
+        ENTRYPOINT ["java", "-jar", "/app/app.jar"]
         EOF
 
         echo '=== BUILD DOCKER IMAGE ==='
