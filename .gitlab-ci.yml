@@ -127,8 +127,8 @@ deploy_prod:
         stat -c '%U %G %a %n' \"\$JAR\" || true
 
         echo '=== STOP AND REMOVE OLD CONTAINER ==='
-        RUNNING=$(docker ps -q -f name=\$CONTAINER_NAME)
-        EXISTING=$(docker ps -aq -f name=\$CONTAINER_NAME)
+        RUNNING=$(sudo docker ps -q -f name=\$CONTAINER_NAME)
+        EXISTING=$(sudo docker ps -aq -f name=\$CONTAINER_NAME)
 
         if [ -n \"\$RUNNING\" ]; then
           echo 'Stopping container...'
