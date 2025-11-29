@@ -15,7 +15,7 @@ build:
       - "Entrega 2/CalculatorPlusProject/target/*.jar"
     expire_in: 1 hour
 
-verify:
+verify-checkstyle:
   stage: verify
   image: maven:3.9.1-amazoncorretto-11-debian
   needs:
@@ -68,9 +68,8 @@ deploy_homolog:
     - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/CalculatorPlusH/app.jar
 
     - REPORT_FILE="Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
-    - REPORT_DESTINATION="/home/${SERVER_USER}/relatorio/checkstyle-result.xml"
-    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "mkdir -p /home/${SERVER_USER}/relatorio"
-    - echo "Transferindo relatório Checkstyle para a AWS..."
+    - REPORT_DESTINATION="/home/${SERVER_USER}/Relatorios_Checkstyle/checkstyle-result.xml"
+    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "mkdir -p /home/${SERVER_USER}/Relatorios_Checkstyle"
     - scp -o StrictHostKeyChecking=no "$REPORT_FILE" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:"$REPORT_DESTINATION"
 
     - |
