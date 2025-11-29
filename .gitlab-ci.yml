@@ -1,5 +1,6 @@
 stages:
   - build
+  - verify
   - test
   - deploy_homolog
   - deploy_prod
@@ -22,6 +23,22 @@ test:
       artifacts: true
   script:
     - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
+
+checkstyle_verify:
+  stage: verify
+  image: maven:3.9.1-amazoncorretto-11-debian
+  needs:
+    - job: build
+      artifacts: false
+  script:
+    - echo "Iniciando análise de estilo com Checkstyle..."
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" checkstyle:check
+  allow_failure: false
+  
+  artifacts:
+    when: always
+    paths:
+      - "Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
 
 deploy_homolog:
   stage: deploy_homolog
