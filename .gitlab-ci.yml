@@ -51,9 +51,9 @@ deploy_homolog:
         echo '=== checks ==='
         command -v java >/dev/null || { echo 'ERROR: java not found'; exit 3; }
         java -version || true
-        JAR='/home/${SERVER_USER}/CalculatorPlusP/app.jar'
-        LOG='/home/${SERVER_USER}/CalculatorPlusP/app.log'
-        PID_FILE='/home/${SERVER_USER}/CalculatorPlusP/app.pid'
+        JAR='/home/${SERVER_USER}/CalculatorPlusH/app.jar'
+        LOG='/home/${SERVER_USER}/CalculatorPlusH/app.log'
+        PID_FILE='/home/${SERVER_USER}/CalculatorPlusH/app.pid'
         ls -l \"\$JAR\" || { echo 'ERROR: '\$JAR' missing'; exit 2; }
         sha256sum \"\$JAR\" || true
         stat -c '%U %G %a %n' \"\$JAR\" || true
