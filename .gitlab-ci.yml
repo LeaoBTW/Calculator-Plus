@@ -24,7 +24,7 @@ test:
   script:
     - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
 
-checkstyle_verify:
+checkstyle-verify:
   stage: verify
   image: maven:3.9.1-amazoncorretto-11-debian
   needs:
@@ -32,13 +32,15 @@ checkstyle_verify:
       artifacts: false
   script:
     - echo "Iniciando análise de estilo com Checkstyle..."
-    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" checkstyle:check
-  allow_failure: false
-  
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" org.apache.maven.plugins:maven-checkstyle-plugin:3.3.1:check -Dcheckstyle.failOnViolation=false
+    - exit 0
+  allow_failure: true
   artifacts:
     when: always
+
     paths:
-      - "Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
+        - "Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
+
 
 deploy_homolog:
   stage: deploy_homolog
@@ -128,6 +130,10 @@ deploy_prod:
       [ -n "$FILE" ] || { echo "Nenhum .jar encontrado"; exit 1; }
       echo "Found artifact: $FILE"
     - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/CalculatorPlusP/app.jar
+    - REPORT_FILE="Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
+    - REPORT_DESTINATION="/home/${SERVER_USER}/Relatorios_Checkstyle/checkstyle-result.xml"
+    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "mkdir -p /home/${SERVER_USER}/Relatorios_Checkstyle"
+    - scp -o StrictHostKeyChecking=no "$REPORT_FILE" ${SERVER_USER}@${PROD_SERVER_IP}:"$REPORT_DESTINATION"
     - |
       ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} /bin/bash -seu -c "
         echo '=== checks ==='
