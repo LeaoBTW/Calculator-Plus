@@ -1,5 +1,6 @@
 stages:
   - build
+  - verify
   - test
   - deploy_homolog
   - deploy_prod
@@ -13,6 +14,22 @@ build:
     paths:
       - "Entrega 2/CalculatorPlusProject/target/*.jar"
     expire_in: 1 hour
+
+verify:
+  stage: verify
+  image: maven:3.9.1-amazoncorretto-11-debian
+  needs:
+    - job: build
+      artifacts: false
+  script:
+    - echo "Iniciando análise de estilo com Checkstyle..."
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" org.apache.maven.plugins:maven-checkstyle-plugin:3.3.1:check
+  allow_failure: false
+  artifacts:
+    when: always
+
+    paths:
+        - "Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
 
 test:
   stage: test
