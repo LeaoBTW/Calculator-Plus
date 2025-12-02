@@ -161,7 +161,7 @@ deploy_prod:
           -p 9000:9000 \
           \$IMAGE_NAME
 
-        echo '=== WAIT AND SHOW LOGS ==='
+        echo '=== WAIT AND SHOW LOGS teste==='
         sleep 3
         docker logs --tail=200 \$CONTAINER_NAME || true
 
