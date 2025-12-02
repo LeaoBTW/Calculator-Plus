@@ -46,8 +46,9 @@ deploy_homolog:
   stage: deploy_homolog
   image: debian:stable
   needs:
-    - job: test
+    - job: build
       artifacts: true
+    - job: test
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
@@ -115,6 +116,7 @@ deploy_prod:
     - job: build
       artifacts: true
     - job: test
+      artifacts: true
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - rm -rf /var/lib/apt/lists/*
