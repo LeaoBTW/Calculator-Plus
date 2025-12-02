@@ -112,8 +112,9 @@ deploy_prod:
   stage: deploy_prod
   image: debian:stable
   needs:
-    - job: test
+    - job: build
       artifacts: true
+    - job: test
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - rm -rf /var/lib/apt/lists/*
