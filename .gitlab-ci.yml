@@ -133,10 +133,10 @@ deploy_prod:
       [ -n "$FILE" ] || { echo "Nenhum .jar encontrado"; exit 1; }
       echo "Found artifact: $FILE"
     - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/CalculatorPlusP/app.jar
-    - REPORT_FILE="Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
-    - REPORT_DESTINATION="/home/${SERVER_USER}/Relatorios_Checkstyle/checkstyle-result.xml"
-    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "mkdir -p /home/${SERVER_USER}/Relatorios_Checkstyle"
-    - scp -o StrictHostKeyChecking=no "$REPORT_FILE" ${SERVER_USER}@${PROD_SERVER_IP}:"$REPORT_DESTINATION"
+#    - REPORT_FILE="Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
+#    - REPORT_DESTINATION="/home/${SERVER_USER}/Relatorios_Checkstyle/checkstyle-result.xml"
+#    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "mkdir -p /home/${SERVER_USER}/Relatorios_Checkstyle"
+#    - scp -o StrictHostKeyChecking=no "$REPORT_FILE" ${SERVER_USER}@${PROD_SERVER_IP}:"$REPORT_DESTINATION"
     - |
       ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} /bin/bash -seu -c "
         echo '=== checks ==='
