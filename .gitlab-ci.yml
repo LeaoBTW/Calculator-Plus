@@ -15,7 +15,16 @@ build:
       - "Entrega 2/CalculatorPlusProject/target/*.jar"
     expire_in: 1 hour
 
-verify-checkstyle:
+test:
+  stage: test
+  image: maven:3.9.1-amazoncorretto-11-debian
+  needs:
+    - job: checkstyle-verify
+      artifacts: true
+  script:
+    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
+
+checkstyle-verify:
   stage: verify
   image: maven:3.9.1-amazoncorretto-11-debian
   needs:
@@ -32,14 +41,6 @@ verify-checkstyle:
     paths:
         - "Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
 
-test:
-  stage: test
-  image: maven:3.9.1-amazoncorretto-11-debian
-  needs:
-    - job: build
-      artifacts: true
-  script:
-    - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
 
 deploy_homolog:
   stage: deploy_homolog
@@ -47,8 +48,7 @@ deploy_homolog:
   needs:
     - job: build
       artifacts: true
-    - job: verify 
-      artifacts: true
+    - job: test
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
@@ -65,21 +65,15 @@ deploy_homolog:
       FILE=$(ls "Entrega 2/CalculatorPlusProject/target/"*.jar 2>/dev/null | head -n1)
       [ -n "$FILE" ] || { echo "Nenhum .jar encontrado"; exit 1; }
       echo "Found artifact: $FILE"
-    - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/CalculatorPlusH/app.jar
-
-    - REPORT_FILE="Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
-    - REPORT_DESTINATION="/home/${SERVER_USER}/Relatorios_Checkstyle/checkstyle-result.xml"
-    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} "mkdir -p /home/${SERVER_USER}/Relatorios_Checkstyle"
-    - scp -o StrictHostKeyChecking=no "$REPORT_FILE" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:"$REPORT_DESTINATION"
-
+    - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${HOMOLOG_SERVER_IP}:/home/${SERVER_USER}/CalculatorPlusP/app.jar
     - |
       ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${HOMOLOG_SERVER_IP} /bin/bash -seu -c "
         echo '=== checks ==='
         command -v java >/dev/null || { echo 'ERROR: java not found'; exit 3; }
         java -version || true
-        JAR='/home/${SERVER_USER}/CalculatorPlusH/app.jar'
-        LOG='/home/${SERVER_USER}/CalculatorPlusH/app.log'
-        PID_FILE='/home/${SERVER_USER}/CalculatorPlusH/app.pid'
+        JAR='/home/${SERVER_USER}/CalculatorPlusP/app.jar'
+        LOG='/home/${SERVER_USER}/CalculatorPlusP/app.log'
+        PID_FILE='/home/${SERVER_USER}/CalculatorPlusP/app.pid'
         ls -l \"\$JAR\" || { echo 'ERROR: '\$JAR' missing'; exit 2; }
         sha256sum \"\$JAR\" || true
         stat -c '%U %G %a %n' \"\$JAR\" || true
@@ -121,6 +115,8 @@ deploy_prod:
   needs:
     - job: build
       artifacts: true
+    - job: test
+      artifacts: true
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
     - rm -rf /var/lib/apt/lists/*
@@ -136,16 +132,20 @@ deploy_prod:
       FILE=$(ls "Entrega 2/CalculatorPlusProject/target/"*.jar 2>/dev/null | head -n1)
       [ -n "$FILE" ] || { echo "Nenhum .jar encontrado"; exit 1; }
       echo "Found artifact: $FILE"
-    - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/CalculatorPlusH/app.jar
+    - scp -o StrictHostKeyChecking=no "$FILE" ${SERVER_USER}@${PROD_SERVER_IP}:/home/${SERVER_USER}/CalculatorPlusP/app.jar
+#    - REPORT_FILE="Entrega 2/CalculatorPlusProject/target/checkstyle-result.xml"
+#    - REPORT_DESTINATION="/home/${SERVER_USER}/Relatorios_Checkstyle/checkstyle-result.xml"
+#    - ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} "mkdir -p /home/${SERVER_USER}/Relatorios_Checkstyle"
+#    - scp -o StrictHostKeyChecking=no "$REPORT_FILE" ${SERVER_USER}@${PROD_SERVER_IP}:"$REPORT_DESTINATION"
     - |
       ssh -o StrictHostKeyChecking=no ${SERVER_USER}@${PROD_SERVER_IP} /bin/bash -seu -c "
         echo '=== checks ==='
-        command -v java >/dev/null || { echo 'ERROR: java not found'; exit 3; }
+        command -v java >/dev/null || { echo 'EERROR: java not found'; exit 3; }
         java -version || true
-        JAR='/home/${SERVER_USER}/CalculatorPlusH/app.jar'
-        LOG='/home/${SERVER_USER}/CalculatorPlusH/app.log'
-        PID_FILE='/home/${SERVER_USER}/CalculatorPlusH/app.pid'
-        APP_DIR='/home/${SERVER_USER}/CalculatorPlusH'
+        JAR='/home/${SERVER_USER}/CalculatorPlusP/app.jar'
+        LOG='/home/${SERVER_USER}/CalculatorPlusP/app.log'
+        PID_FILE='/home/${SERVER_USER}/CalculatorPlusP/app.pid'
+        APP_DIR='/home/${SERVER_USER}/CalculatorPlusP'
         IMAGE_NAME='calculatorplus-image'
         CONTAINER_NAME='calculatorplus'
         ls -l \"\$JAR\" || { echo 'ERROR: '\$JAR' missing'; exit 2; }
@@ -153,22 +153,9 @@ deploy_prod:
         stat -c '%U %G %a %n' \"\$JAR\" || true
 
         echo '=== STOP AND REMOVE OLD CONTAINER ==='
-        if docker ps -q --filter name=\$CONTAINER_NAME >/dev/null; then
-          docker stop \$CONTAINER_NAME || true
-        fi
-        if docker ps -aq --filter name=\$CONTAINER_NAME >/dev/null; then
-          docker rm \$CONTAINER_NAME || true
-        fi
-
+        docker rm -f \$CONTAINER_NAME || true
+        
         echo '=== BUILD DOCKER IMAGE ==='
-        cat > \"\$APP_DIR/Dockerfile\" << 'EOF'
-        FROM eclipse-temurin:11-jdk
-        WORKDIR /app
-        COPY app.jar /app/app.jar
-        EXPOSE 9000
-        ENTRYPOINT [\"java\", \"-jar\", \"/app/app.jar\"]
-        EOF
-
         docker build -t \$IMAGE_NAME \"\$APP_DIR\"
 
         echo '=== RUN NEW CONTAINER ==='
@@ -177,7 +164,7 @@ deploy_prod:
           -p 9000:9000 \
           \$IMAGE_NAME
 
-        echo '=== WAIT AND SHOW LOGS teste ==='
+        echo '=== WAIT AND SHOW LOGS ==='
         sleep 3
         docker logs --tail=200 \$CONTAINER_NAME || true
 
