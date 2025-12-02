@@ -19,7 +19,7 @@ test:
   stage: test
   image: maven:3.9.1-amazoncorretto-11-debian
   needs:
-    - job: build
+    - job: checkstyle-verify
       artifacts: true
   script:
     - mvn -f "Entrega 2/CalculatorPlusProject/pom.xml" test
@@ -28,7 +28,7 @@ checkstyle-verify:
   stage: verify
   image: maven:3.9.1-amazoncorretto-11-debian
   needs:
-    - job: test
+    - job: build
       artifacts: false
   script:
     - echo "Iniciando análise de estilo com Checkstyle..."
@@ -46,7 +46,7 @@ deploy_homolog:
   stage: deploy_homolog
   image: debian:stable
   needs:
-    - job: checkstyle-verify
+    - job: test
       artifacts: true
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
@@ -112,7 +112,7 @@ deploy_prod:
   stage: deploy_prod
   image: debian:stable
   needs:
-    - job: checkstyle-verify
+    - job: test
       artifacts: true
   before_script:
     - apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-client lsof ca-certificates
