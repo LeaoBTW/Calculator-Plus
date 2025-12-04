@@ -67,11 +67,6 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
                 
     }
         
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
     @Override
     protected void configure(AuthenticationManagerBuilder builder) throws Exception {
         builder.userDetailsService(userDetailsService)
